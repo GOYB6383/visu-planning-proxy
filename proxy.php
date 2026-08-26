@@ -10,14 +10,14 @@ while (ob_get_level()) { ob_end_clean(); }
 set_time_limit(30);
 
 // ---------------------- CONFIG ----------------------
-$UPSTREAM_BASE = 'http://sgo-ca.reseau.francetelecom.fr:8399/arcgis/rest/services/FranceL2E/FranceRaster/MapServer'; // upstream ArcGIS (change to https://... if supported)
+$UPSTREAM_BASE = 'http://sgo-ca.reseau.francetelecom.fr:8399/arcgis/rest/services/FranceL2E/FranceRaster/MapServer'; // upstream ArcGIS (change to https:// if supported)
 $REQUIRE_TOKEN = false;
 $API_TOKEN = 'replace-with-strong-token';
 $CLIENT_IP_WHITELIST = ['127.0.0.1', '::1']; // allowed client IPs (empty = allow all)
 
 // Fallback to OpenStreetMap public tiles if upstream unavailable
 $FALLBACK_OSM_ENABLED = true;
-$OSM_URL_TEMPLATE = 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
+$OSM_URL_TEMPLATE = 'http://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 $OSM_SUBDOMAINS = ['a','b','c'];
 $FALLBACK_CACHE_MAX_AGE = 3600; // seconds for OSM fallback
 
@@ -98,8 +98,8 @@ curl_setopt($ch, CURLOPT_HEADER, false);
 curl_setopt($ch, CURLOPT_CONNECTTIMEOUT, $CONNECT_TIMEOUT);
 curl_setopt($ch, CURLOPT_TIMEOUT, $REQUEST_TIMEOUT);
 curl_setopt($ch, CURLOPT_USERAGENT, 'ViSuPlanning-Proxy/1.0');
-curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, true); // keep true in prod
-curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 2);
+curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
+curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
 // If needed: curl_setopt($ch, CURLOPT_CAINFO, '/path/to/cacert.pem');
 
 $data = curl_exec($ch);
@@ -150,8 +150,8 @@ if (!empty($FALLBACK_OSM_ENABLED)) {
         curl_setopt($ch2, CURLOPT_CONNECTTIMEOUT, $CONNECT_TIMEOUT);
         curl_setopt($ch2, CURLOPT_TIMEOUT, $REQUEST_TIMEOUT);
         curl_setopt($ch2, CURLOPT_USERAGENT, 'ViSuPlanning-Proxy/1.0 (fallback OSM)');
-        curl_setopt($ch2, CURLOPT_SSL_VERIFYPEER, true);
-        curl_setopt($ch2, CURLOPT_SSL_VERIFYHOST, 2);
+        curl_setopt($ch2, CURLOPT_SSL_VERIFYPEER, false);
+        curl_setopt($ch2, CURLOPT_SSL_VERIFYHOST, 0);
         $osm_data = curl_exec($ch2);
         $osm_info = curl_getinfo($ch2);
         $osm_code = isset($osm_info['http_code']) ? intval($osm_info['http_code']) : 0;
