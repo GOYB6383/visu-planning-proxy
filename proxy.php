@@ -10,13 +10,16 @@ while (ob_get_level()) { ob_end_clean(); }
 set_time_limit(30);
 
 // ---------------------- CONFIG ----------------------
-$UPSTREAM_BASE = 'http://sgo-ca.reseau.francetelecom.fr:8399/arcgis/rest/services/FranceL2E/FranceRaster/MapServer'; // upstream ArcGIS (change to https:// if supported)
+$UPSTREAM_BASE = 'https://cartodb-basemaps-a.global.ssl.fastly.net/light_all'; // CARTO Light (reliable CDN)
 $REQUIRE_TOKEN = false;
 $API_TOKEN = 'replace-with-strong-token';
 $CLIENT_IP_WHITELIST = ['127.0.0.1', '::1']; // allowed client IPs (empty = allow all)
 
+// Corporate proxy for enterprise network
+$CORPORATE_PROXY = 'proxy.rd.francetelecom.fr:8080';
+
 // Fallback to OpenStreetMap public tiles if upstream unavailable
-$FALLBACK_OSM_ENABLED = true;
+$FALLBACK_OSM_ENABLED = false;
 $OSM_URL_TEMPLATE = 'http://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png';
 $OSM_SUBDOMAINS = ['a','b','c'];
 $FALLBACK_CACHE_MAX_AGE = 3600; // seconds for OSM fallback
@@ -25,7 +28,7 @@ $LOG_FILE = __DIR__ . '/proxy.access.log';      // access log (append-only)
 $ERROR_LOG_FILE = __DIR__ . '/proxy.errors.log';
 $MAX_REDIRECTS = 5;
 $CONNECT_TIMEOUT = 5;
-$REQUEST_TIMEOUT = 20;
+$REQUEST_TIMEOUT = 5;
 $CACHE_MAX_AGE = 86400; // seconds (1 day)
 // ----------------------------------------------------
 
@@ -100,6 +103,7 @@ curl_setopt($ch, CURLOPT_TIMEOUT, $REQUEST_TIMEOUT);
 curl_setopt($ch, CURLOPT_USERAGENT, 'ViSuPlanning-Proxy/1.0');
 curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
 curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, 0);
+if (!empty($CORPORATE_PROXY)) { curl_setopt($ch, CURLOPT_PROXY, $CORPORATE_PROXY); }
 // If needed: curl_setopt($ch, CURLOPT_CAINFO, '/path/to/cacert.pem');
 
 $data = curl_exec($ch);
